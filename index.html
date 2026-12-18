@@ -156,7 +156,8 @@ document.getElementById("feedbackForm").addEventListener("submit", async functio
       status.textContent = "✨ Thank you! Your feedback was submitted!";
       this.reset();
     } else {
-      status.textContent = "Submission failed. Please check your settings.";
+  const errorText = await response.text();
+  status.textContent = "Error " + response.status + ": " + errorText;
     }
   } catch (error) {
     status.textContent = "Connection error. Please try again.";
