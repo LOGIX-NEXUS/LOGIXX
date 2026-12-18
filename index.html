@@ -115,8 +115,7 @@ document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{let q=questions[
 </section>
 
 <script>
-const SUPABASE_URL = "https://kidutnhhqoapyhdvnakx.supabase.co";
-const SUPABASE_KEY = "sb_publishable_-3K0DUouNtUjgHzR2Q1k3g_y-0qX4Wt";
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxUCN7o-7a0fNX2ukQL0sYXJdcdwGks0-NLF4Ww51u84Sd2robI5KWW52qIu3QMlcKPiA/exec";
 
 document.getElementById("feedbackForm").addEventListener("submit", async function(e) {
   e.preventDefault();
@@ -126,7 +125,7 @@ document.getElementById("feedbackForm").addEventListener("submit", async functio
   const feedback = document.getElementById("fbMessage").value.trim();
   const status = document.getElementById("fbStatus");
 
-  if (!name || !feedback || rating < 1 || rating > 5) {
+  if (!name || !feedback || !Number.isInteger(rating) || rating < 1 || rating > 5) {
     status.textContent = "Please fill all fields correctly.";
     return;
   }
@@ -134,34 +133,24 @@ document.getElementById("feedbackForm").addEventListener("submit", async functio
   status.textContent = "Submitting...";
 
   try {
-    const response = await fetch(
-      SUPABASE_URL + "/rest/v1/feedback",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "apikey": SUPABASE_KEY,
-          "Authorization": "Bearer " + SUPABASE_KEY,
-          "Prefer": "return=minimal"
-        },
-        body: JSON.stringify({
-          name: name,
-          rating: rating,
-          feedback: feedback
-        })
-      }
-    );
+    // text/plain with no-cors avoids a browser preflight request to Google Apps Script.
+    // The Apps Script doPost(e) handler should parse e.postData.contents as JSON.
+    await fetch(GOOGLE_SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        name: name,
+        rating: rating,
+        feedback: feedback
+      })
+    });
 
-    if (response.ok) {
-      status.textContent = "✨ Thank you! Your feedback was submitted!";
-      this.reset();
-    } else {
-  const errorText = await response.text();
-  status.textContent = "Error " + response.status + ": " + errorText;
-console.log("Supabase error:", response.status, errorText);
-    }
+    status.textContent = "✨ Thank you! Your feedback has been sent!";
+    this.reset();
   } catch (error) {
-    status.textContent = "Connection error. Please try again.";
+    console.error("Google Sheets submission error:", error);
+    status.textContent = "Connection error. Please check your internet and try again.";
   }
 });
 </script>
