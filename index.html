@@ -61,4 +61,107 @@ const questions=[['What is the main purpose of logistics?',['To plan and move go
 $('quizArea').innerHTML=questions.map((q,i)=>`<div class="quizq"><b>${i+1}. ${q[0]}</b>${q[1].map((a,j)=>`<button data-q="${i}" data-a="${j}">${String.fromCharCode(65+j)}. ${a}</button>`).join('')}<div class="feedback" id="feedback${i}"></div></div>`).join('');
 document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{let q=questions[+b.dataset.q],correct=+b.dataset.a===q[2];$('feedback'+b.dataset.q).textContent=(correct?'Correct! ':'Not quite. ')+q[3];$('feedback'+b.dataset.q).style.color=correct?'var(--green)':'#ffc27a';document.querySelectorAll(`[data-q="${b.dataset.q}"]`).forEach(x=>x.style.borderColor='#30445f');b.style.borderColor=correct?'#55f0b0':'#ffc27a'});
 </script>
+
+<section id="feedback" style="
+  background:#101a2d;
+  color:white;
+  padding:25px;
+  margin:25px 10px;
+  border:1px solid #45e7ff;
+  border-radius:18px;
+  box-shadow:0 0 18px #45e7ff44;
+">
+  <h2 style="color:#45e7ff;text-shadow:0 0 10px #45e7ff;">
+    💙 LOGIXX Feedback
+  </h2>
+
+  <p style="color:#b8caff;">
+    Your feedback helps us improve!
+  </p>
+
+  <form id="feedbackForm">
+
+    <label>Your Name</label><br>
+    <input id="fbName" type="text"
+      placeholder="Enter your name" required
+      style="padding:12px;width:90%;margin:8px 0;background:#070b17;color:white;border:2px solid #45e7ff;border-radius:10px;box-shadow:0 0 10px #45e7ff66;outline:none;">
+
+    <br><br>
+
+    <label>Your Rating (1–5)</label><br>
+    <input id="fbRating" type="number"
+      min="1" max="5" required
+      placeholder="Rate us from 1 to 5"
+      style="padding:12px;width:90%;margin:8px 0;background:#070b17;color:white;border:2px solid #45e7ff;border-radius:10px;box-shadow:0 0 10px #45e7ff66;outline:none;">
+
+    <br><br>
+
+    <label>Your Feedback</label><br>
+    <textarea id="fbMessage"
+      placeholder="Write your feedback here..."
+      required rows="5"
+      style="padding:12px;width:90%;margin:8px 0;background:#070b17;color:white;border:2px solid #45e7ff;border-radius:10px;box-shadow:0 0 10px #45e7ff66;outline:none;"></textarea>
+
+    <br><br>
+
+    <button type="submit"
+      style="background:#45e7ff;color:#070b17;padding:13px 25px;border:0;border-radius:10px;font-weight:bold;box-shadow:0 0 15px #45e7ff;cursor:pointer;">
+      Submit Feedback ✨
+    </button>
+
+  </form>
+
+  <p id="fbStatus"></p>
+</section>
+
+<script>
+const SUPABASE_URL = "https://kidutnhhqoapyhdvnakx.supabase.co/rest/v1/";
+const SUPABASE_KEY = "sb_publishable_-3K0DUouNtUjgHzR2Q1k3g_y-0qX4Wt";
+
+document.getElementById("feedbackForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const name = document.getElementById("fbName").value.trim();
+  const rating = Number(document.getElementById("fbRating").value);
+  const feedback = document.getElementById("fbMessage").value.trim();
+  const status = document.getElementById("fbStatus");
+
+  if (!name || !feedback || rating < 1 || rating > 5) {
+    status.textContent = "Please fill all fields correctly.";
+    return;
+  }
+
+  status.textContent = "Submitting...";
+
+  try {
+    const response = await fetch(
+      SUPABASE_URL + "/rest/v1/feedback",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_KEY,
+          "Authorization": "Bearer " + SUPABASE_KEY,
+          "Prefer": "return=minimal"
+        },
+        body: JSON.stringify({
+          name: name,
+          rating: rating,
+          feedback: feedback
+        })
+      }
+    );
+
+    if (response.ok) {
+      status.textContent = "✨ Thank you! Your feedback was submitted!";
+      this.reset();
+    } else {
+      status.textContent = "Submission failed. Please check your settings.";
+    }
+  } catch (error) {
+    status.textContent = "Connection error. Please try again.";
+  }
+});
+</script>
+  
 </body></html>
