@@ -158,6 +158,7 @@ document.getElementById("feedbackForm").addEventListener("submit", async functio
     } else {
   const errorText = await response.text();
   status.textContent = "Error " + response.status + ": " + errorText;
+console.log("Supabase error:", response.status, errorText);
     }
   } catch (error) {
     status.textContent = "Connection error. Please try again.";
